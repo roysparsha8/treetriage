@@ -1,0 +1,28 @@
+create table if not exists system_telemetry (
+    id bigserial primary key,
+    created_at timestamptz default current_timestamp,
+    timestamp timestamptz not null,
+    service_id varchar(100) not null,
+    environment varchar(50) not null,
+    cpu_utilization numeric(5,2),
+    memory_usage_bytes bigint,
+    http_server_error_rate numeric(5,2),
+    average_response_time_ms numeric(8,2),
+    db_active_connections bigint,
+    db_connection_timeouts bigint,
+    thread_count bigint
+);
+create index if not exists index_system_telemetry_created_at on system_telemetry(created_at);
+
+create table if not exists incident_result (
+    id bigserial primary key,
+    created_at timestamptz default current_timestamp,
+    timestamp timestamptz not null,
+    system_telemetry_id bigserial,
+    decision_graph_id bigserial,
+    classification_result varchar(20),
+    decision_graph_path jsonb
+);
+create index if not exists index_incident_result_created_at on incident_result(created_at);
+
+
