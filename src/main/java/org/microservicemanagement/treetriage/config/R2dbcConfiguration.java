@@ -1,11 +1,12 @@
 package org.microservicemanagement.treetriage.config;
 
+import io.r2dbc.spi.ConnectionFactory;
 import org.microservicemanagement.treetriage.utils.JsonNodeToJsonConverter;
 import org.microservicemanagement.treetriage.utils.JsonToJsonNodeConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.r2dbc.convert.R2dbcCustomConversions;
-import org.springframework.data.r2dbc.dialect.R2dbcDialect;
+import org.springframework.data.r2dbc.dialect.DialectResolver;
 import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
@@ -21,9 +22,10 @@ public class R2dbcConfiguration {
         this.objectMapper = objectMapper;
     }
 
-    // r2dbcDialect will be provided by Spring
+    // connectionFactory will be provided by Spring
     @Bean
-    public R2dbcCustomConversions getR2dbcCustomConversions(R2dbcDialect r2dbcDialect) {
-        return R2dbcCustomConversions.of(r2dbcDialect, List.of(new JsonNodeToJsonConverter(), new JsonToJsonNodeConverter(objectMapper)));
+    public R2dbcCustomConversions getR2dbcCustomConversions(ConnectionFactory connectionFactory) {
+        return R2dbcCustomConversions.of(DialectResolver.getDialect(connectionFactory), List.of(new JsonNodeToJsonConverter(), new JsonToJsonNodeConverter(objectMapper)));
     }
 }
+

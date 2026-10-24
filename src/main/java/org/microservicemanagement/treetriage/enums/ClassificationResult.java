@@ -1,7 +1,6 @@
 package org.microservicemanagement.treetriage.enums;
 
 import com.fasterxml.jackson.annotation.JsonValue;
-
 import java.util.Map;
 
 public enum ClassificationResult {

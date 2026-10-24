@@ -18,10 +18,12 @@ create table if not exists incident_result (
     id bigserial primary key,
     created_at timestamptz default current_timestamp,
     timestamp timestamptz not null,
-    system_telemetry_id bigserial,
-    decision_graph_id bigserial,
+    system_telemetry_id bigint not null,
+    decision_tree_id bigint not null,
     classification_result varchar(20),
-    decision_graph_path jsonb
+    decision_tree_path jsonb,
+
+    constraint fk_incident_result_telemetry foreign key (system_telemetry_id) references system_telemetry(id)
 );
 create index if not exists index_incident_result_created_at on incident_result(created_at);
 

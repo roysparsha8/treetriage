@@ -42,7 +42,7 @@ public class TelemetryBatchConfiguration {
         return new JdbcCursorItemReaderBuilder<SystemTelemetry>()
                 .name("telemetryReader")
                 .dataSource(dataSource)
-                .sql("select * from system_telemetry order by created_at, id")
+                .sql("select * from system_telemetry order by timestamp, created_at, id")
                 .rowMapper((rs, rowNum) -> new SystemTelemetry(
                         rs.getTimestamp("timestamp").toInstant(),
                         rs.getString("service_id"),
@@ -67,7 +67,7 @@ public class TelemetryBatchConfiguration {
     public ItemWriter<IncidentResult> writer() {
         return items -> {
             for(IncidentResult item : items) {
-
+                System.out.println(item);
             }
         };
     }

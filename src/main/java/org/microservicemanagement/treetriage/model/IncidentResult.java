@@ -24,15 +24,15 @@ public class IncidentResult {
 
     private Instant timestamp;
     private Long systemTelemetryId;
-    private Long decisionGraphId;
+    private Long decisionTreeId;
     private ClassificationResult classificationResult;
-    private JsonNode decisionGraphPath;
+    private JsonNode decisionTreePath;
 
-    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionGraphId, ClassificationResult classificationResult, JsonNode decisionGraphPath) {
+    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, ClassificationResult classificationResult, JsonNode decisionTreePath) {
         this.timestamp = timestamp;
         this.systemTelemetryId = systemTelemetryId;
-        this.decisionGraphId = decisionGraphId;
+        this.decisionTreeId = decisionTreeId;
         this.classificationResult = classificationResult;
-        this.decisionGraphPath = decisionGraphPath;
+        this.decisionTreePath = decisionTreePath;
     }
 }
