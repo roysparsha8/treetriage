@@ -20,19 +20,17 @@ public class IncidentResult {
     private Long id;
 
     @Setter(value = AccessLevel.PRIVATE)
-    private Instant created_at;
+    private Instant createdAt;
 
     private Instant timestamp;
     private Long systemTelemetryId;
     private Long decisionTreeId;
     private ClassificationResult classificationResult;
-    private JsonNode decisionTreePath;
 
-    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, ClassificationResult classificationResult, JsonNode decisionTreePath) {
+    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, ClassificationResult classificationResult) {
         this.timestamp = timestamp;
         this.systemTelemetryId = systemTelemetryId;
         this.decisionTreeId = decisionTreeId;
         this.classificationResult = classificationResult;
-        this.decisionTreePath = decisionTreePath;
     }
 }

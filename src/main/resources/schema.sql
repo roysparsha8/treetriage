@@ -20,8 +20,7 @@ create table if not exists incident_result (
     timestamp timestamptz not null,
     system_telemetry_id bigint not null,
     decision_tree_id bigint not null,
-    classification_result varchar(20),
-    decision_tree_path jsonb,
+    classification_result varchar(100),
 
     constraint fk_incident_result_telemetry foreign key (system_telemetry_id) references system_telemetry(id)
 );

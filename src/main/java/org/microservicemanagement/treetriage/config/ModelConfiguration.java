@@ -7,7 +7,7 @@ import org.springframework.core.io.Resource;
 
 @Configuration
 public class ModelConfiguration {
-    @Bean
+    @Bean(value = "onnxSystemTelemetryToIncidentResultModel")
     public Resource getOnnxSystemTelemetryToIncidentResultModel() {
         return new ClassPathResource("models/MODEL_1.onnx");
     }

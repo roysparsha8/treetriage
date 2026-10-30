@@ -1,10 +1,11 @@
 package org.microservicemanagement.treetriage.component;
 
 import jakarta.annotation.Nullable;
-import org.microservicemanagement.treetriage.model.SystemTelemetry;
+import org.microservicemanagement.treetriage.data.batch.SystemTelemetry;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Objects;
 
 @Component

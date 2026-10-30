@@ -31,7 +31,7 @@ public class OnnxConfiguration {
     }
 
     @Bean(destroyMethod = "close")
-    public OrtSession getOrtSession(@Qualifier(value = "getOnnxSystemTelemetryToIncidentResultModel") Resource resource, OrtEnvironment ortEnvironment) throws ResourceReadException, OnnxRuntimeConfigurationException {
+    public OrtSession getOrtSession(@Qualifier(value = "onnxSystemTelemetryToIncidentResultModel") Resource resource, OrtEnvironment ortEnvironment) throws ResourceReadException, OnnxRuntimeConfigurationException {
         try {
             byte[] modelData = resource.getContentAsByteArray();
             OrtSession ortSession = ortEnvironment.createSession(modelData);

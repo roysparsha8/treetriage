@@ -2,24 +2,22 @@ package org.microservicemanagement.treetriage.component.predictor.implementation
 
 import ai.onnxruntime.*;
 import org.microservicemanagement.treetriage.component.SynchronousTelemetryStateStore;
+import org.microservicemanagement.treetriage.data.batch.IncidentResult;
+import org.microservicemanagement.treetriage.data.batch.SystemTelemetry;
 import org.microservicemanagement.treetriage.enums.ClassificationResult;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtInvalidResultException;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtResultCreationException;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtTensorCreationException;
-import org.microservicemanagement.treetriage.model.IncidentResult;
-import org.microservicemanagement.treetriage.model.SystemTelemetry;
 import org.microservicemanagement.treetriage.utils.RedisKeyCreator;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import reactor.util.function.Tuple3;
 import reactor.util.function.Tuples;
-import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.Map;
 import java.util.Optional;
 
-@Primary
-@Component
+
+@Component(value = "onnxPredictor")
 public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelemetryToIncidentResultPredictor {
     private final OrtEnvironment ortEnvironment;
     private final OrtSession ortSession;
@@ -33,19 +31,19 @@ public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelem
 
     private Tuple3<Float, Float, Float> getTemporalFeatures(SystemTelemetry systemTelemetry) {
         String key = RedisKeyCreator.getRedisKey(systemTelemetry);
-        Long currentMemoryUsage = systemTelemetry.getMemoryUsageBytes();
-        Long currentTimestampInMs = systemTelemetry.getTimestamp().toEpochMilli();
+        Long currentMemoryUsage = systemTelemetry.memoryUsageBytes();
+        Long currentTimestampInMs = systemTelemetry.timestamp().toEpochMilli();
         Long lastMemoryUsage = 0L;
         Long thirdLastMemoryUsage = 0L;
         Long lastTimestampInMs = 0L;
         SystemTelemetry lastSystemTelemetry = stateStore.getSystemTelemetryAtIndex(key, 0);
         if(lastSystemTelemetry != null) {
-            lastMemoryUsage = lastSystemTelemetry.getMemoryUsageBytes();
-            lastTimestampInMs = lastSystemTelemetry.getTimestamp().toEpochMilli();
+            lastMemoryUsage = lastSystemTelemetry.memoryUsageBytes();
+            lastTimestampInMs = lastSystemTelemetry.timestamp().toEpochMilli();
         }
         SystemTelemetry thirdLastSystemTelemetry = stateStore.getSystemTelemetryAtIndex(key, 2);
         if(thirdLastSystemTelemetry != null) {
-            thirdLastMemoryUsage = thirdLastSystemTelemetry.getMemoryUsageBytes();
+            thirdLastMemoryUsage = thirdLastSystemTelemetry.memoryUsageBytes();
         }
         Float memoryUsageChange = currentMemoryUsage.floatValue() - lastMemoryUsage.floatValue();
         Float memoryUsageChange3 = currentMemoryUsage.floatValue() - thirdLastMemoryUsage.floatValue();
@@ -55,7 +53,8 @@ public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelem
 
     private String runModel(float[][] features, Long systemTelemetryId) throws OrtTensorCreationException, OrtResultCreationException {
         try(OnnxTensor onnxTensor = OnnxTensor.createTensor(ortEnvironment, features)) {
-            Map<String, OnnxTensor> inputs = Map.ofEntries(Map.entry("input", onnxTensor));
+            String inputName = ortSession.getInputNames().iterator().next();
+            Map<String, OnnxTensor> inputs = Map.ofEntries(Map.entry(inputName, onnxTensor));
             try(OrtSession.Result results = ortSession.run(inputs)) {
                 Optional<OnnxValue> optionalLabels = results.get("output_label");
                 if(optionalLabels.isEmpty()) {
@@ -77,30 +76,28 @@ public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelem
         }
     }
 
+    @Override
     public IncidentResult predict(SystemTelemetry systemTelemetry) throws OrtTensorCreationException, OrtResultCreationException, OrtInvalidResultException {
         Tuple3<Float, Float, Float> temporalFeatures = getTemporalFeatures(systemTelemetry);
-        String key = RedisKeyCreator.getRedisKey(systemTelemetry);
-        stateStore.addQueue(key, systemTelemetry);
-        stateStore.maintainQueueSize(key, 3L);
-        float cpuUtilization = systemTelemetry.getCpuUtilization().floatValue();
-        float memoryUsageBytes = systemTelemetry.getMemoryUsageBytes().floatValue();
-        float httpServerErrorRate = systemTelemetry.getHttpServerErrorRate().floatValue();
-        float averageResponseTimeMs = systemTelemetry.getAverageResponseTimeMs().floatValue();
-        float dbActiveConnections = systemTelemetry.getDbActiveConnections().floatValue();
-        float dbConnectionTimeouts = systemTelemetry.getDbConnectionTimeouts().floatValue();
-        float threadCount = systemTelemetry.getThreadCount().floatValue();
+        float cpuUtilization = systemTelemetry.cpuUtilization().floatValue();
+        float memoryUsageBytes = systemTelemetry.memoryUsageBytes().floatValue();
+        float httpServerErrorRate = systemTelemetry.httpServerErrorRate().floatValue();
+        float averageResponseTimeMs = systemTelemetry.averageResponseTimeMs().floatValue();
+        float dbActiveConnections = systemTelemetry.dbActiveConnections().floatValue();
+        float dbConnectionTimeouts = systemTelemetry.dbConnectionTimeouts().floatValue();
+        float threadCount = systemTelemetry.threadCount().floatValue();
         float memoryUsageChange = temporalFeatures.getT1();
         float memoryUsageChange3 = temporalFeatures.getT2();
         float memoryUsageGrowthRate = temporalFeatures.getT3();
         float[][] features = {
                 {cpuUtilization, memoryUsageBytes, httpServerErrorRate, averageResponseTimeMs, dbActiveConnections, dbConnectionTimeouts, threadCount, memoryUsageChange, memoryUsageChange3, memoryUsageGrowthRate}
         };
-        String label = runModel(features, systemTelemetry.getId());
+        String label = runModel(features, systemTelemetry.id());
         if(label.equals("NLF")) {
-            throw new OrtInvalidResultException("Error as no valid label found for system telemetry with id " + systemTelemetry.getId());
+            throw new OrtInvalidResultException("Error as no valid label found for system telemetry with id " + systemTelemetry.id());
         }
         try {
-            return new IncidentResult(systemTelemetry.getTimestamp(), systemTelemetry.getId(), 1L, ClassificationResult.fromValue(label), JsonNodeFactory.instance.objectNode());
+            return new IncidentResult(null, null, systemTelemetry.timestamp(), systemTelemetry.id(), 1L, ClassificationResult.fromValue(label));
         } catch(IllegalArgumentException e) {
             throw new OrtInvalidResultException(e.getMessage());
         }

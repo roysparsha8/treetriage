@@ -1,6 +1,6 @@
 package org.microservicemanagement.treetriage.config;
 
-import org.microservicemanagement.treetriage.model.SystemTelemetry;
+import org.microservicemanagement.treetriage.data.batch.SystemTelemetry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
