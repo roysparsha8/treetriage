@@ -26,4 +26,12 @@ create table if not exists incident_result (
 );
 create index if not exists index_incident_result_created_at on incident_result(created_at);
 
+create table if not exists treetriage_models (
+    id bigserial primary key,
+    created_at timestamptz default current_timestamp,
+    model_name varchar(80),
+    model_url text
+);
+create index if not exists index_treetriage_models_created_at on treetriage_models(created_at);
+
 

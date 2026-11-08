@@ -1,14 +1,48 @@
 package org.microservicemanagement.treetriage.config;
 
+import org.microservicemanagement.treetriage.data.aimodel.ModelPathName;
+import org.microservicemanagement.treetriage.exception.runtimeexception.InvalidS3UrlException;
+import org.microservicemanagement.treetriage.utils.UrlParser;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import reactor.util.function.Tuple2;
+import software.amazon.awssdk.core.sync.ResponseTransformer;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+
+import java.nio.file.Path;
 
 @Configuration
 public class ModelConfiguration {
     @Bean(value = "onnxSystemTelemetryToIncidentResultModel")
-    public Resource getOnnxSystemTelemetryToIncidentResultModel() {
-        return new ClassPathResource("models/MODEL_1.onnx");
+    public Resource getOnnxSystemTelemetryToIncidentResultModel(
+            @Value(value = "${model.onnx-system-telemetry-to-incident-result-id}") Long modelId,
+            JdbcTemplate jdbcTemplate,
+            @Qualifier(value = "s3ClientBean") S3Client s3Client
+    ) throws InvalidS3UrlException {
+        String localModelPath = String.format("/tmp/MODEL_%d.onnx", modelId);
+        FileSystemResource resource = new FileSystemResource(localModelPath);
+        if(resource.exists()) {
+            return resource;
+        } else {
+            ModelPathName modelPathName = jdbcTemplate.queryForObject(
+                    "select model_url, model_name from treetriage_models where id = ?",
+                    (resultSet, rowNum) -> new ModelPathName(resultSet.getString("model_url"), resultSet.getString("model_name")),
+                    modelId
+            );
+            String fullModelPath = modelPathName.modelPath() + modelPathName.modelName();
+            Tuple2<String, String> bucketPath = UrlParser.parseS3Url(fullModelPath);
+            String bucket = bucketPath.getT1();
+            String key = bucketPath.getT2();
+            GetObjectRequest request = GetObjectRequest.builder().bucket(bucket).key(key).build();
+            Path modelPath = Path.of(localModelPath);
+            s3Client.getObject(request, ResponseTransformer.toFile(modelPath));
+            return new FileSystemResource(localModelPath);
+        }
     }
 }
