@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.model;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -44,5 +45,4 @@ public class SystemTelemetry {
         this.dbConnectionTimeouts = dbConnectionTimeouts;
         this.threadCount = threadCount;
     }
-
 }

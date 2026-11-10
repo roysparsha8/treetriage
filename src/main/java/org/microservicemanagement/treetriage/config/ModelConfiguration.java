@@ -1,6 +1,6 @@
 package org.microservicemanagement.treetriage.config;
 
-import org.microservicemanagement.treetriage.data.aimodel.ModelPathName;
+import org.microservicemanagement.treetriage.data.configuration.ModelPathName;
 import org.microservicemanagement.treetriage.exception.runtimeexception.InvalidS3UrlException;
 import org.microservicemanagement.treetriage.utils.UrlParser;
 import org.springframework.beans.factory.annotation.Qualifier;

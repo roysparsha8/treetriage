@@ -1,3 +1,3 @@
-package org.microservicemanagement.treetriage.data.aimodel;
+package org.microservicemanagement.treetriage.data.configuration;
 
 public record ModelPathName(String modelPath, String modelName) {}

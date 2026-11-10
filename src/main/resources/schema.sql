@@ -24,7 +24,6 @@ create table if not exists incident_result (
 
     constraint fk_incident_result_telemetry foreign key (system_telemetry_id) references system_telemetry(id)
 );
-create index if not exists index_incident_result_created_at on incident_result(created_at);
 
 create table if not exists treetriage_models (
     id bigserial primary key,
@@ -32,6 +31,5 @@ create table if not exists treetriage_models (
     model_name varchar(80),
     model_url text
 );
-create index if not exists index_treetriage_models_created_at on treetriage_models(created_at);
 
 

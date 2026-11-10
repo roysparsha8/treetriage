@@ -1,13 +1,14 @@
 package org.microservicemanagement.treetriage.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotNull;
 import org.microservicemanagement.treetriage.enums.Environment;
 
 import java.time.Instant;
 
 public record TelemetryPayloadDTO(
-        @JsonProperty(value="timestamp") Instant timestamp,
-        @JsonProperty(value="service_id") String serviceId,
-        @JsonProperty(value="environment") Environment environment,
-        @JsonProperty(value="metrics") SystemMetricsDTO metrics
+        @NotNull @JsonProperty(value="timestamp") Instant timestamp,
+        @NotNull @JsonProperty(value="service_id") String serviceId,
+        @NotNull @JsonProperty(value="environment") Environment environment,
+        @NotNull @JsonProperty(value="metrics") SystemMetricsDTO metrics
 ) {}
