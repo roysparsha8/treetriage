@@ -20,8 +20,8 @@ public class IncidentResultController {
     }
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<IncidentResultResponseDTO>> getIncidents(@RequestHeader(value = "Last-Event-ID", required = false) Long lastEventId) {
-        return service.streamIncidents(lastEventId).map(
+    public Flux<ServerSentEvent<IncidentResultResponseDTO>> getIncidents(@RequestHeader(value = "Last-Event-ID", required = false) String lastCheckedHashId) {
+        return service.streamIncidents(lastCheckedHashId).map(
                 incidentResultResponseDTO -> ServerSentEvent.<IncidentResultResponseDTO>builder()
                         .id(incidentResultResponseDTO.hashIncidentResultId())
                         .event("incident")

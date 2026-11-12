@@ -38,8 +38,8 @@ public class IncidentResultService {
                 ));
     }
 
-    public Flux<IncidentResultResponseDTO> streamIncidents(Long lastCheckedId) {
-        AtomicLong cursor = new AtomicLong(lastCheckedId);
+    public Flux<IncidentResultResponseDTO> streamIncidents(String lastCheckedHashId) {
+        AtomicLong cursor = new AtomicLong(sqids.decode(lastCheckedHashId).getFirst());
         return Flux.interval(Duration.ZERO, Duration.ofSeconds(2L))
                 .onBackpressureDrop()
                 .concatMap(tick -> incidentResultRepository
