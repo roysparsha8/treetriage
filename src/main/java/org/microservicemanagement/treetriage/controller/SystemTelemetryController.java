@@ -1,8 +1,8 @@
 package org.microservicemanagement.treetriage.controller;
 
 import jakarta.validation.Valid;
-import org.microservicemanagement.treetriage.dto.TelemetryPayloadDTO;
-import org.microservicemanagement.treetriage.dto.TelemetryResponseDTO;
+import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryPayloadDTO;
+import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryResponseDTO;
 import org.microservicemanagement.treetriage.service.SystemTelemetryService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +21,7 @@ public class SystemTelemetryController {
 
     @PostMapping(value = "/submit")
     public Mono<TelemetryResponseDTO> submitTelemetry(@Valid @RequestBody TelemetryPayloadDTO telemetryPayloadDTO) {
-        return systemTelemetryService.addTelemetry(telemetryPayloadDTO);
+        return systemTelemetryService.addSystemTelemetry(telemetryPayloadDTO);
     }
 
 }

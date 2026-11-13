@@ -26,14 +26,7 @@ public class R2dbcConfiguration {
     public R2dbcCustomConversions getR2dbcCustomConversions(ConnectionFactory connectionFactory) {
         return R2dbcCustomConversions.of(
                 DialectResolver.getDialect(connectionFactory),
-                List.of(
-                        new JsonNodeToJsonConverter(),
-                        new JsonToJsonNodeConverter(objectMapper),
-                        new ClassificationResultToStringConverter(),
-                        new StringToClassificationResultConverter(),
-                        new EnvironmentToStringConverter(),
-                        new StringToEnvironmentConverter()
-                )
+                List.of(new JsonNodeToJsonConverter(), new JsonToJsonNodeConverter(objectMapper))
         );
     }
 }

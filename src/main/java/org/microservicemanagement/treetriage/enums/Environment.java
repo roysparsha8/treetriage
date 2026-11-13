@@ -9,20 +9,20 @@ public enum Environment {
     DEVELOPMENT("development"),
     STAGING("staging");
 
-    private final String envString;
+    private final String env;
     private static final Map<String, Environment> jsonToEnvironmentMap = Map.ofEntries(
             Map.entry("production", Environment.PRODUCTION),
             Map.entry("development", Environment.DEVELOPMENT),
             Map.entry("staging", Environment.STAGING)
     );
 
-    private Environment(String envString) {
-        this.envString = envString;
+    private Environment(String env) {
+        this.env = env;
     }
 
     @JsonValue
     public String getValue() {
-        return envString;
+        return env;
     }
 
     public static Environment fromValue(String value) throws IllegalArgumentException {

@@ -22,7 +22,7 @@ create table if not exists incident_result (
     decision_tree_id bigint not null,
     classification_result varchar(100),
 
-    constraint fk_incident_result_telemetry foreign key (system_telemetry_id) references system_telemetry(id)
+    constraint fk_incident_result__system_telemetry foreign key (system_telemetry_id) references system_telemetry(id)
 );
 
 create table if not exists treetriage_models (
@@ -30,6 +30,27 @@ create table if not exists treetriage_models (
     created_at timestamptz default current_timestamp,
     model_name varchar(80),
     model_url text
+);
+
+create table if not exists users (
+    id bigserial primary key,
+    email varchar(320) unique not null,
+    password_hash varchar(255) not null,
+    active boolean default false
+);
+
+create table if not exists roles (
+    id bigserial primary key,
+    role_name varchar(200) not null
+);
+
+create table if not exists users_roles (
+    id bigserial primary key,
+    user_id bigint not null,
+    role_id bigint not null,
+
+    constraint fk_users_roles__users foreign key (user_id) references users(id),
+    constraint fk_users_roles__roles foreign key (role_id) references roles(id)
 );
 
 

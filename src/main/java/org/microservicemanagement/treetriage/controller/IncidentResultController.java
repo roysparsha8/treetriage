@@ -1,6 +1,6 @@
 package org.microservicemanagement.treetriage.controller;
 
-import org.microservicemanagement.treetriage.dto.IncidentResultResponseDTO;
+import org.microservicemanagement.treetriage.dto.incidentresult.IncidentResultResponseDTO;
 import org.microservicemanagement.treetriage.service.IncidentResultService;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
@@ -20,10 +20,10 @@ public class IncidentResultController {
     }
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<IncidentResultResponseDTO>> getIncidents(@RequestHeader(value = "Last-Event-ID", required = false) String lastCheckedHashId) {
-        return service.streamIncidents(lastCheckedHashId).map(
+    public Flux<ServerSentEvent<IncidentResultResponseDTO>> getIncidents(@RequestHeader(value = "Last-Event-ID", required = false) Long lastCheckedId) {
+        return service.streamIncidents(lastCheckedId).map(
                 incidentResultResponseDTO -> ServerSentEvent.<IncidentResultResponseDTO>builder()
-                        .id(incidentResultResponseDTO.hashIncidentResultId())
+                        .id(incidentResultResponseDTO.incidentResultId().toString())
                         .event("incident")
                         .data(incidentResultResponseDTO)
                         .build()
