@@ -38,55 +38,55 @@ public class IncidentResultService {
                 ));
     }
 
-    private IncidentResult dtoToModel(IncidentResultPayloadDTO incidentResultPayloadDTO) {
+    private IncidentResult dtoToModel(IncidentResultPayloadDTO payload) {
         return new IncidentResult(
-                incidentResultPayloadDTO.timestamp(),
-                incidentResultPayloadDTO.systemTelemetryId(),
-                incidentResultPayloadDTO.decisionTreeId(),
-                incidentResultPayloadDTO.classificationResult()
+                payload.timestamp(),
+                payload.systemTelemetryId(),
+                payload.decisionTreeId(),
+                payload.classificationResult()
         );
     }
 
-    private void updateIncidentResult(IncidentResult incidentResult, IncidentResultUpdateDTO incidentResultUpdateDTO) {
-        incidentResult.setTimestamp(incidentResultUpdateDTO.timestamp() != null ? incidentResultUpdateDTO.timestamp() : incidentResult.getTimestamp());
-        incidentResult.setSystemTelemetryId(incidentResultUpdateDTO.systemTelemetryId() != null ? incidentResultUpdateDTO.systemTelemetryId() : incidentResult.getSystemTelemetryId());
-        incidentResult.setDecisionTreeId(incidentResultUpdateDTO.decisionTreeId() != null ? incidentResultUpdateDTO.decisionTreeId() : incidentResult.getDecisionTreeId());
-        incidentResult.setClassificationResult(incidentResultUpdateDTO.classificationResult() != null ? incidentResultUpdateDTO.classificationResult() : incidentResult.getClassificationResult());
+    private void updateIncidentResult(IncidentResult incidentResult, IncidentResultUpdateDTO update) {
+        incidentResult.setTimestamp(update.timestamp() != null ? update.timestamp() : incidentResult.getTimestamp());
+        incidentResult.setSystemTelemetryId(update.systemTelemetryId() != null ? update.systemTelemetryId() : incidentResult.getSystemTelemetryId());
+        incidentResult.setDecisionTreeId(update.decisionTreeId() != null ? update.decisionTreeId() : incidentResult.getDecisionTreeId());
+        incidentResult.setClassificationResult(update.classificationResult() != null ? update.classificationResult() : incidentResult.getClassificationResult());
     }
 
-    public Flux<IncidentResultResponseDTO> streamIncidents(Long lastCheckedId) {
-        AtomicLong cursor = new AtomicLong(lastCheckedId);
+    public Flux<IncidentResultResponseDTO> streamIncidents(Long lastId) {
+        AtomicLong cursor = new AtomicLong(lastId);
         return Flux.interval(Duration.ZERO, Duration.ofSeconds(2L))
                 .onBackpressureDrop()
                 .concatMap(tick -> incidentResultRepository
                         .findLastIncidentResults(cursor.get(), 100)
                         .concatMap(this::createIncidentResultResponse)
                 )
-                .doOnNext(incidentResultResponseDTO -> cursor.set(incidentResultResponseDTO.incidentResultId()));
+                .doOnNext(incidentResultResponseDTO -> cursor.set(incidentResultResponseDTO.id()));
     }
 
-    public Mono<IncidentResultResponseDTO> addIncidentResult(IncidentResultPayloadDTO incidentResultPayloadDTO) {
-        return incidentResultRepository.save(dtoToModel(incidentResultPayloadDTO))
+    public Mono<IncidentResultResponseDTO> addIncidentResult(IncidentResultPayloadDTO payload) {
+        return incidentResultRepository.save(dtoToModel(payload))
                 .flatMap(this::createIncidentResultResponse);
     }
 
-    public Mono<Void> removeIncidentResult(Long incidentResultId) {
-        return incidentResultRepository.findById(incidentResultId)
+    public Mono<Void> removeIncidentResult(Long id) {
+        return incidentResultRepository.findById(id)
                 .switchIfEmpty(Mono.error(new IncidentResultNotFoundException("Incident Result not found")))
                 .flatMap(incidentResultRepository::delete);
     }
 
-    public Mono<IncidentResultResponseDTO> findIncidentResult(Long incidentResultId) {
-        return incidentResultRepository.findById(incidentResultId)
+    public Mono<IncidentResultResponseDTO> findIncidentResult(Long id) {
+        return incidentResultRepository.findById(id)
                 .switchIfEmpty(Mono.error(new IncidentResultNotFoundException("Incident Result not found")))
                 .flatMap(this::createIncidentResultResponse);
     }
 
-    public Mono<IncidentResultResponseDTO> updateIncidentResult(Long incidentResultId, IncidentResultUpdateDTO incidentResultUpdateDTO) {
-        return incidentResultRepository.findById(incidentResultId)
+    public Mono<IncidentResultResponseDTO> updateIncidentResult(Long id, IncidentResultUpdateDTO update) {
+        return incidentResultRepository.findById(id)
                 .switchIfEmpty(Mono.error(new IncidentResultNotFoundException("Incident Result not found")))
                 .flatMap(incidentResult -> {
-                    updateIncidentResult(incidentResult, incidentResultUpdateDTO);
+                    updateIncidentResult(incidentResult, update);
                     return incidentResultRepository.save(incidentResult);
                 })
                 .flatMap(this::createIncidentResultResponse);

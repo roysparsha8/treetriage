@@ -12,24 +12,24 @@ import reactor.core.publisher.Mono;
 
 @Service
 public class SystemTelemetryService {
-    private final SystemTelemetryRepository systemTelemetryRepository;
+    private final SystemTelemetryRepository repository;
 
-    public SystemTelemetryService(SystemTelemetryRepository systemTelemetryRepository) {
-        this.systemTelemetryRepository = systemTelemetryRepository;
+    public SystemTelemetryService(SystemTelemetryRepository repository) {
+        this.repository = repository;
     }
 
-    private SystemTelemetry dtoToModel(TelemetryPayloadDTO telemetryPayloadDTO) {
+    private SystemTelemetry dtoToModel(TelemetryPayloadDTO payload) {
         return new SystemTelemetry(
-                telemetryPayloadDTO.timestamp(),
-                telemetryPayloadDTO.serviceId(),
-                telemetryPayloadDTO.environment(),
-                telemetryPayloadDTO.metrics().cpuUtilization(),
-                telemetryPayloadDTO.metrics().memoryUsageBytes(),
-                telemetryPayloadDTO.metrics().httpServerErrorRate(),
-                telemetryPayloadDTO.metrics().averageResponseTimeMs(),
-                telemetryPayloadDTO.metrics().dbActiveConnections(),
-                telemetryPayloadDTO.metrics().dbConnectionTimeouts(),
-                telemetryPayloadDTO.metrics().threadCount()
+                payload.timestamp(),
+                payload.serviceId(),
+                payload.environment(),
+                payload.metrics().cpuUtilization(),
+                payload.metrics().memoryUsageBytes(),
+                payload.metrics().httpServerErrorRate(),
+                payload.metrics().averageResponseTimeMs(),
+                payload.metrics().dbActiveConnections(),
+                payload.metrics().dbConnectionTimeouts(),
+                payload.metrics().threadCount()
         );
     }
 
@@ -54,42 +54,42 @@ public class SystemTelemetryService {
         );
     }
 
-    private void updateSystemTelemetry(SystemTelemetry systemTelemetry, TelemetryUpdateDTO telemetryUpdateDTO) {
-        systemTelemetry.setTimestamp(telemetryUpdateDTO.timestamp() != null ? telemetryUpdateDTO.timestamp() : systemTelemetry.getTimestamp());
-        systemTelemetry.setServiceId(telemetryUpdateDTO.serviceId() != null ? telemetryUpdateDTO.serviceId() : systemTelemetry.getServiceId());
-        systemTelemetry.setEnvironment(telemetryUpdateDTO.environment() != null ? telemetryUpdateDTO.environment() : systemTelemetry.getEnvironment());
-        systemTelemetry.setCpuUtilization(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().cpuUtilization() != null ? telemetryUpdateDTO.metrics().cpuUtilization() : systemTelemetry.getCpuUtilization());
-        systemTelemetry.setMemoryUsageBytes(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().memoryUsageBytes() != null ? telemetryUpdateDTO.metrics().memoryUsageBytes() : systemTelemetry.getMemoryUsageBytes());
-        systemTelemetry.setHttpServerErrorRate(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().httpServerErrorRate() != null ? telemetryUpdateDTO.metrics().httpServerErrorRate() : systemTelemetry.getHttpServerErrorRate());
-        systemTelemetry.setAverageResponseTimeMs(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().averageResponseTimeMs() != null ? telemetryUpdateDTO.metrics().averageResponseTimeMs() : systemTelemetry.getAverageResponseTimeMs());
-        systemTelemetry.setDbActiveConnections(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().dbActiveConnections() != null ? telemetryUpdateDTO.metrics().dbActiveConnections() : systemTelemetry.getDbActiveConnections());
-        systemTelemetry.setDbConnectionTimeouts(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().dbConnectionTimeouts() != null ? telemetryUpdateDTO.metrics().dbConnectionTimeouts() : systemTelemetry.getDbConnectionTimeouts());
-        systemTelemetry.setThreadCount(telemetryUpdateDTO.metrics() != null && telemetryUpdateDTO.metrics().threadCount() != null ? telemetryUpdateDTO.metrics().threadCount() : systemTelemetry.getThreadCount());
+    private void updateSystemTelemetry(SystemTelemetry systemTelemetry, TelemetryUpdateDTO update) {
+        systemTelemetry.setTimestamp(update.timestamp() != null ? update.timestamp() : systemTelemetry.getTimestamp());
+        systemTelemetry.setServiceId(update.serviceId() != null ? update.serviceId() : systemTelemetry.getServiceId());
+        systemTelemetry.setEnvironment(update.environment() != null ? update.environment() : systemTelemetry.getEnvironment());
+        systemTelemetry.setCpuUtilization(update.metrics() != null && update.metrics().cpuUtilization() != null ? update.metrics().cpuUtilization() : systemTelemetry.getCpuUtilization());
+        systemTelemetry.setMemoryUsageBytes(update.metrics() != null && update.metrics().memoryUsageBytes() != null ? update.metrics().memoryUsageBytes() : systemTelemetry.getMemoryUsageBytes());
+        systemTelemetry.setHttpServerErrorRate(update.metrics() != null && update.metrics().httpServerErrorRate() != null ? update.metrics().httpServerErrorRate() : systemTelemetry.getHttpServerErrorRate());
+        systemTelemetry.setAverageResponseTimeMs(update.metrics() != null && update.metrics().averageResponseTimeMs() != null ? update.metrics().averageResponseTimeMs() : systemTelemetry.getAverageResponseTimeMs());
+        systemTelemetry.setDbActiveConnections(update.metrics() != null && update.metrics().dbActiveConnections() != null ? update.metrics().dbActiveConnections() : systemTelemetry.getDbActiveConnections());
+        systemTelemetry.setDbConnectionTimeouts(update.metrics() != null && update.metrics().dbConnectionTimeouts() != null ? update.metrics().dbConnectionTimeouts() : systemTelemetry.getDbConnectionTimeouts());
+        systemTelemetry.setThreadCount(update.metrics() != null && update.metrics().threadCount() != null ? update.metrics().threadCount() : systemTelemetry.getThreadCount());
     }
 
-    public Mono<TelemetryResponseDTO> addSystemTelemetry(TelemetryPayloadDTO telemetryPayloadDTO) {
-        return systemTelemetryRepository.save(dtoToModel(telemetryPayloadDTO))
+    public Mono<TelemetryResponseDTO> addSystemTelemetry(TelemetryPayloadDTO payload) {
+        return repository.save(dtoToModel(payload))
                 .map(this::createTelemetryResponseDTO);
     }
 
-    public Mono<Void> removeSystemTelemetry(Long systemTelemetryId) {
-        return systemTelemetryRepository.findById(systemTelemetryId)
+    public Mono<Void> removeSystemTelemetry(Long id) {
+        return repository.findById(id)
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
-                .flatMap(systemTelemetryRepository::delete);
+                .flatMap(repository::delete);
     }
 
-    public Mono<TelemetryPayloadDTO> findSystemTelemetry(Long systemTelemetryId) {
-        return systemTelemetryRepository.findById(systemTelemetryId)
+    public Mono<TelemetryPayloadDTO> findSystemTelemetry(Long id) {
+        return repository.findById(id)
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
                 .map(this::createTelemetryPayloadDTO);
     }
 
-    public Mono<TelemetryResponseDTO> updateSystemTelemetry(Long id, TelemetryUpdateDTO telemetryUpdateDTO) {
-        return systemTelemetryRepository.findById(id)
+    public Mono<TelemetryResponseDTO> updateSystemTelemetry(Long id, TelemetryUpdateDTO update) {
+        return repository.findById(id)
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
                 .flatMap(systemTelemetry -> {
-                    updateSystemTelemetry(systemTelemetry, telemetryUpdateDTO);
-                    return systemTelemetryRepository.save(systemTelemetry);
+                    updateSystemTelemetry(systemTelemetry, update);
+                    return repository.save(systemTelemetry);
                 })
                 .map(this::createTelemetryResponseDTO);
     }

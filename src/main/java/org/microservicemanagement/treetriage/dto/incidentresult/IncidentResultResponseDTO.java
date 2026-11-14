@@ -6,7 +6,7 @@ import org.microservicemanagement.treetriage.enums.ClassificationResult;
 import org.microservicemanagement.treetriage.enums.Environment;
 
 public record IncidentResultResponseDTO(
-        @JsonProperty(value = "id") Long incidentResultId,
+        @JsonProperty(value = "id") Long id,
         @JsonProperty(value = "name") String serviceName,
         @JsonProperty(value = "environment") Environment environment,
         @JsonProperty(value = "result") ClassificationResult classificationResult
