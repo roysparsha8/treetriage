@@ -82,6 +82,12 @@ public class IncidentResultService {
                 .flatMap(this::createIncidentResultResponse);
     }
 
+    public Flux<IncidentResultResponseDTO> findAllIncidentResult() {
+        return incidentResultRepository.findAll()
+                .switchIfEmpty(Mono.error(new IncidentResultNotFoundException("Incident Result not found")))
+                .flatMap(this::createIncidentResultResponse);
+    }
+
     public Mono<IncidentResultResponseDTO> updateIncidentResult(Long id, IncidentResultUpdateDTO update) {
         return incidentResultRepository.findById(id)
                 .switchIfEmpty(Mono.error(new IncidentResultNotFoundException("Incident Result not found")))

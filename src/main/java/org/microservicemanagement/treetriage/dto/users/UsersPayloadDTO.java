@@ -7,5 +7,5 @@ import jakarta.validation.constraints.NotNull;
 public record UsersPayloadDTO(
         @NotNull @Email @JsonProperty(value = "email") String email,
         @NotNull @JsonProperty(value = "password") String password,
-        @NotNull @JsonProperty(value = "active") boolean active
+        @JsonProperty(value = "active") Boolean active
 ) {}

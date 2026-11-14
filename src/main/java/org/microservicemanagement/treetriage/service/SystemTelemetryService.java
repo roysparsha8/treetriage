@@ -8,6 +8,7 @@ import org.microservicemanagement.treetriage.exception.serviceexception.SystemTe
 import org.microservicemanagement.treetriage.model.SystemTelemetry;
 import org.microservicemanagement.treetriage.repository.SystemTelemetryRepository;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
@@ -80,6 +81,12 @@ public class SystemTelemetryService {
 
     public Mono<TelemetryPayloadDTO> findSystemTelemetry(Long id) {
         return repository.findById(id)
+                .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
+                .map(this::createTelemetryPayloadDTO);
+    }
+
+    public Flux<TelemetryPayloadDTO> findAllSystemTelemetry() {
+        return repository.findAll()
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
                 .map(this::createTelemetryPayloadDTO);
     }

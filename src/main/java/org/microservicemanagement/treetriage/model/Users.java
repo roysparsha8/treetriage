@@ -17,14 +17,14 @@ public class Users {
 
     private String email;
     private String passwordHash;
-    private boolean active;
+    private Boolean active;
 
     public Users(String email, String passwordHash) {
         this.email = email;
         this.passwordHash = passwordHash;
     }
 
-    public Users(String email, String passwordHash, boolean active) {
+    public Users(String email, String passwordHash, Boolean active) {
         this.email = email;
         this.passwordHash = passwordHash;
         this.active = active;

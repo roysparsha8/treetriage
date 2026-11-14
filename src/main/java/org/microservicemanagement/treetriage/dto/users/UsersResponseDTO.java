@@ -6,5 +6,5 @@ import jakarta.validation.constraints.Email;
 public record UsersResponseDTO(
         @JsonProperty(value = "id") Long id,
         @Email @JsonProperty(value = "email") String email,
-        @JsonProperty(value = "active") boolean active
+        @JsonProperty(value = "active") Boolean active
 ) {}
