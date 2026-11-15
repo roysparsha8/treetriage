@@ -18,16 +18,24 @@ public class RolesService {
         this.repository = repository;
     }
 
+    private String addPrefixRoleName(String roleName) {
+        return "ROLE_" + roleName.toUpperCase();
+    }
+
+    private String removePrefixRoleName(String prefixRoleName) {
+        return prefixRoleName.substring(5);
+    }
+
     private Roles dtoToModel(RolesPayloadDTO payload) {
-        return new Roles(payload.roleName());
+        return new Roles(addPrefixRoleName(payload.roleName()));
     }
 
     private RolesResponseDTO createRolesResponseDTO(Roles roles) {
-        return new RolesResponseDTO(roles.getId(), roles.getRoleName());
+        return new RolesResponseDTO(roles.getId(), removePrefixRoleName(roles.getRoleName()));
     }
 
     private void updateRoles(Roles roles, RolesUpdateDTO update) {
-        roles.setRoleName(update.roleName() != null ? update.roleName() : roles.getRoleName());
+        roles.setRoleName(update.roleName() != null ? addPrefixRoleName(update.roleName()) : roles.getRoleName());
     }
 
     public Mono<RolesResponseDTO> addRoles(RolesPayloadDTO payload) {
