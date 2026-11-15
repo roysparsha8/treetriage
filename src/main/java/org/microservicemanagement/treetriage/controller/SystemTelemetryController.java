@@ -3,25 +3,43 @@ package org.microservicemanagement.treetriage.controller;
 import jakarta.validation.Valid;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryPayloadDTO;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryResponseDTO;
+import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryUpdateDTO;
 import org.microservicemanagement.treetriage.service.SystemTelemetryService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping(value = "/api/v1/telemetry")
 public class SystemTelemetryController {
-    private final SystemTelemetryService systemTelemetryService;
+    private final SystemTelemetryService service;
 
-    public SystemTelemetryController(SystemTelemetryService systemTelemetryService) {
-        this.systemTelemetryService = systemTelemetryService;
+    public SystemTelemetryController(SystemTelemetryService service) {
+        this.service = service;
     }
 
     @PostMapping(value = "/submit")
     public Mono<TelemetryResponseDTO> submitTelemetry(@Valid @RequestBody TelemetryPayloadDTO telemetryPayloadDTO) {
-        return systemTelemetryService.addSystemTelemetry(telemetryPayloadDTO);
+        return service.addSystemTelemetry(telemetryPayloadDTO);
     }
 
+    @DeleteMapping(value = "/delete/{id}")
+    public Mono<Void> deleteTelemetry(@PathVariable Long id) {
+        return service.removeSystemTelemetry(id);
+    }
+
+    @GetMapping(value = "/{id}")
+    public Mono<TelemetryPayloadDTO> readTelemetry(@PathVariable Long id) {
+        return service.findSystemTelemetry(id);
+    }
+
+    @GetMapping(value = "/all")
+    public Flux<TelemetryPayloadDTO> readAllTelemetry() {
+        return service.findAllSystemTelemetry();
+    }
+
+    @PatchMapping(value = "/update/{id}")
+    public Mono<TelemetryResponseDTO> updateTelemetry(@PathVariable Long id, @RequestBody TelemetryUpdateDTO update) {
+        return service.updateSystemTelemetry(id, update);
+    }
 }

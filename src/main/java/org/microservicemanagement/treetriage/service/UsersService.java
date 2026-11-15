@@ -49,29 +49,29 @@ public class UsersService {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
-    Mono<UsersResponseDTO> addUsers(UsersPayloadDTO payload) {
+    public Mono<UsersResponseDTO> addUsers(UsersPayloadDTO payload) {
         return dtoToModel(payload).flatMap(repository::save).map(this::createUsersResponseDTO);
     }
 
-    Mono<Void> removeUsers(Long id) {
+    public Mono<Void> removeUsers(Long id) {
         return repository.findById(id)
                 .switchIfEmpty(Mono.error(new UsersNotFoundException("User with specified id not found")))
                 .flatMap(repository::delete);
     }
 
-    Mono<UsersResponseDTO> findUsers(Long id) {
+    public Mono<UsersResponseDTO> findUsers(Long id) {
         return repository.findById(id)
                 .switchIfEmpty(Mono.error(new UsersNotFoundException("User with specified id not found")))
                 .map(this::createUsersResponseDTO);
     }
 
-    Flux<UsersResponseDTO> findAllUsers() {
+    public Flux<UsersResponseDTO> findAllUsers() {
         return repository.findAll()
                 .switchIfEmpty(Mono.error(new UsersNotFoundException("User with specified id not found")))
                 .map(this::createUsersResponseDTO);
     }
 
-    Mono<UsersResponseDTO> updateUsers(Long id, UsersUpdateDTO update) {
+    public Mono<UsersResponseDTO> updateUsers(Long id, UsersUpdateDTO update) {
         Function<UsersUpdateDTO, Mono<UsersResponseDTO>> usersUpdater = securedUpdate ->
              repository.findById(id)
                     .switchIfEmpty(Mono.error(new UsersNotFoundException("User with specified id not found")))
