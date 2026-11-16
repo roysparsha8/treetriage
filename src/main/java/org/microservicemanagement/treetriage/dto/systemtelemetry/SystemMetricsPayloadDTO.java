@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 //  "thread_count": 342
 //}
 
-public record SystemMetricsDTO(
+public record SystemMetricsPayloadDTO(
         @NotNull @JsonProperty(value = "cpu_utilization") Double cpuUtilization,
         @NotNull @JsonProperty(value = "memory_usage_bytes") Long memoryUsageBytes,
         @NotNull @JsonProperty(value = "http_error_rate_5xx") Double httpServerErrorRate,

@@ -29,12 +29,12 @@ public class SystemTelemetryController {
     }
 
     @GetMapping(value = "/{id}")
-    public Mono<TelemetryPayloadDTO> readTelemetry(@PathVariable Long id) {
+    public Mono<TelemetryResponseDTO> readTelemetry(@PathVariable Long id) {
         return service.findSystemTelemetry(id);
     }
 
     @GetMapping(value = "/all")
-    public Flux<TelemetryPayloadDTO> readAllTelemetry() {
+    public Flux<TelemetryResponseDTO> readAllTelemetry() {
         return service.findAllSystemTelemetry();
     }
 

@@ -10,5 +10,5 @@ public record TelemetryPayloadDTO(
         @NotNull @JsonProperty(value = "timestamp") Instant timestamp,
         @NotNull @JsonProperty(value = "service_id") String serviceId,
         @NotNull @JsonProperty(value = "environment") Environment environment,
-        @NotNull @JsonProperty(value = "metrics") SystemMetricsDTO metrics
+        @NotNull @JsonProperty(value = "metrics") SystemMetricsPayloadDTO metrics
 ) {}

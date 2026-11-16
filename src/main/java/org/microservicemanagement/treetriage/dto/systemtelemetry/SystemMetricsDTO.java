@@ -2,7 +2,7 @@ package org.microservicemanagement.treetriage.dto.systemtelemetry;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public record SystemMetricsUpdateDTO(
+public record SystemMetricsDTO(
         @JsonProperty(value = "cpu_utilization") Double cpuUtilization,
         @JsonProperty(value = "memory_usage_bytes") Long memoryUsageBytes,
         @JsonProperty(value = "http_error_rate_5xx") Double httpServerErrorRate,

@@ -9,5 +9,5 @@ public record TelemetryUpdateDTO(
         @JsonProperty(value = "timestamp") Instant timestamp,
         @JsonProperty(value = "service_id") String serviceId,
         @JsonProperty(value = "environment") Environment environment,
-        @JsonProperty(value = "metrics") SystemMetricsUpdateDTO metrics
+        @JsonProperty(value = "metrics") SystemMetricsDTO metrics
 ) {}

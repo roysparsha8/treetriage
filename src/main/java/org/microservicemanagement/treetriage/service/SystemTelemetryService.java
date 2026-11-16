@@ -1,9 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
-import org.microservicemanagement.treetriage.dto.systemtelemetry.SystemMetricsDTO;
-import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryPayloadDTO;
-import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryResponseDTO;
-import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryUpdateDTO;
+import org.microservicemanagement.treetriage.dto.systemtelemetry.*;
 import org.microservicemanagement.treetriage.exception.serviceexception.SystemTelemetryNotFoundException;
 import org.microservicemanagement.treetriage.model.SystemTelemetry;
 import org.microservicemanagement.treetriage.repository.SystemTelemetryRepository;
@@ -35,11 +32,8 @@ public class SystemTelemetryService {
     }
 
     private TelemetryResponseDTO createTelemetryResponseDTO(SystemTelemetry systemTelemetry) {
-        return new TelemetryResponseDTO(systemTelemetry.getId(), systemTelemetry.getTimestamp());
-    }
-
-    private TelemetryPayloadDTO createTelemetryPayloadDTO(SystemTelemetry systemTelemetry) {
-        return new TelemetryPayloadDTO(
+        return new TelemetryResponseDTO(
+                systemTelemetry.getId(),
                 systemTelemetry.getTimestamp(),
                 systemTelemetry.getServiceId(),
                 systemTelemetry.getEnvironment(),
@@ -79,16 +73,16 @@ public class SystemTelemetryService {
                 .flatMap(repository::delete);
     }
 
-    public Mono<TelemetryPayloadDTO> findSystemTelemetry(Long id) {
+    public Mono<TelemetryResponseDTO> findSystemTelemetry(Long id) {
         return repository.findById(id)
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
-                .map(this::createTelemetryPayloadDTO);
+                .map(this::createTelemetryResponseDTO);
     }
 
-    public Flux<TelemetryPayloadDTO> findAllSystemTelemetry() {
+    public Flux<TelemetryResponseDTO> findAllSystemTelemetry() {
         return repository.findAll()
                 .switchIfEmpty(Mono.error(new SystemTelemetryNotFoundException("System Telemetry not found")))
-                .map(this::createTelemetryPayloadDTO);
+                .map(this::createTelemetryResponseDTO);
     }
 
     public Mono<TelemetryResponseDTO> updateSystemTelemetry(Long id, TelemetryUpdateDTO update) {
