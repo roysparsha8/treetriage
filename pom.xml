@@ -131,9 +131,9 @@
             <artifactId>s3-transfer-manager</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.sqids</groupId>
-            <artifactId>sqids</artifactId>
-            <version>0.1.0</version>
+            <groupId>org.hashids</groupId>
+            <artifactId>hashids</artifactId>
+            <version>1.0.3</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

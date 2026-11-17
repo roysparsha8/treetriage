@@ -1,7 +1,8 @@
 package org.microservicemanagement.treetriage.config;
 
 import io.r2dbc.spi.ConnectionFactory;
-import org.microservicemanagement.treetriage.utils.*;
+import org.microservicemanagement.treetriage.converters.JsonNodeToJsonConverter;
+import org.microservicemanagement.treetriage.converters.JsonToJsonNodeConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.r2dbc.convert.R2dbcCustomConversions;

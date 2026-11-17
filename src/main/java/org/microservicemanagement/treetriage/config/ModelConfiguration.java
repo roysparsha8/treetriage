@@ -20,7 +20,6 @@ import java.nio.file.Path;
 
 @Configuration
 public class ModelConfiguration {
-    @Lazy
     @Bean(value = "onnxSystemTelemetryToIncidentResultModel")
     public Resource getOnnxSystemTelemetryToIncidentResultModel(
             @Value(value = "${model.onnx-system-telemetry-to-incident-result-id}") Long modelId,
@@ -48,7 +47,6 @@ public class ModelConfiguration {
         }
     }
 
-    @Lazy
     @Bean(value = "onnxSystemTelemetryToIncidentResultClarification")
     public Resource getModelClarification(
             @Value(value = "${model.onnx-system-telemetry-to-incident-result-id}") Long modelId,
