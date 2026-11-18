@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.microservicemanagement.treetriage.data.configuration.ModelPathName;
 import org.microservicemanagement.treetriage.exception.runtimeexception.InvalidS3UrlException;
 import org.microservicemanagement.treetriage.utils.UrlParser;
@@ -18,6 +19,7 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 
 import java.nio.file.Path;
 
+@Slf4j
 @Configuration
 public class ModelConfiguration {
     @Bean(value = "onnxSystemTelemetryToIncidentResultModel")
@@ -39,7 +41,9 @@ public class ModelConfiguration {
             String fullModelPath = modelPathName.modelPath() + modelPathName.modelName();
             Tuple2<String, String> bucketPath = UrlParser.parseS3Url(fullModelPath);
             String bucket = bucketPath.getT1();
+            log.info(bucket);
             String key = bucketPath.getT2();
+            log.info(key);
             GetObjectRequest request = GetObjectRequest.builder().bucket(bucket).key(key).build();
             Path modelPath = Path.of(localModelPath);
             s3Client.getObject(request, ResponseTransformer.toFile(modelPath));
