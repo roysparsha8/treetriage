@@ -1,6 +1,7 @@
 package org.microservicemanagement.treetriage.controller;
 
 import jakarta.validation.Valid;
+import org.microservicemanagement.treetriage.annotation.ObfuscateId;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryPayloadDTO;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryResponseDTO;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.TelemetryUpdateDTO;
@@ -24,12 +25,12 @@ public class SystemTelemetryController {
     }
 
     @DeleteMapping(value = "/delete/{id}")
-    public Mono<Void> deleteTelemetry(@PathVariable Long id) {
+    public Mono<Void> deleteTelemetry(@PathVariable @ObfuscateId Long id) {
         return service.removeSystemTelemetry(id);
     }
 
     @GetMapping(value = "/{id}")
-    public Mono<TelemetryResponseDTO> readTelemetry(@PathVariable Long id) {
+    public Mono<TelemetryResponseDTO> readTelemetry(@PathVariable @ObfuscateId Long id) {
         return service.findSystemTelemetry(id);
     }
 
@@ -39,7 +40,7 @@ public class SystemTelemetryController {
     }
 
     @PatchMapping(value = "/update/{id}")
-    public Mono<TelemetryResponseDTO> updateTelemetry(@PathVariable Long id, @RequestBody TelemetryUpdateDTO update) {
+    public Mono<TelemetryResponseDTO> updateTelemetry(@PathVariable @ObfuscateId Long id, @RequestBody TelemetryUpdateDTO update) {
         return service.updateSystemTelemetry(id, update);
     }
 }

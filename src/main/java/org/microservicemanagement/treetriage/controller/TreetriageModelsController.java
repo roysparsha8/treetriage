@@ -1,6 +1,7 @@
 package org.microservicemanagement.treetriage.controller;
 
 import jakarta.validation.Valid;
+import org.microservicemanagement.treetriage.annotation.ObfuscateId;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsPayloadDTO;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsResponseDTO;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsUpdateDTO;
@@ -24,12 +25,12 @@ public class TreetriageModelsController {
     }
 
     @DeleteMapping(value = "/delete/{id}")
-    public Mono<Void> deleteTreetriageModels(@PathVariable Long id) {
+    public Mono<Void> deleteTreetriageModels(@PathVariable @ObfuscateId Long id) {
         return service.removeTreetriageModels(id);
     }
 
     @GetMapping(value = "/{id}")
-    public Mono<TreetriageModelsResponseDTO> readTreetriageModels(@PathVariable Long id) {
+    public Mono<TreetriageModelsResponseDTO> readTreetriageModels(@PathVariable @ObfuscateId Long id) {
         return service.findTreetriageModels(id);
     }
 
@@ -39,7 +40,7 @@ public class TreetriageModelsController {
     }
 
     @PatchMapping(value = "/update/{id}")
-    public Mono<TreetriageModelsResponseDTO> updateTreetriageModels(@PathVariable Long id, @RequestBody TreetriageModelsUpdateDTO update) {
+    public Mono<TreetriageModelsResponseDTO> updateTreetriageModels(@PathVariable @ObfuscateId Long id, @RequestBody TreetriageModelsUpdateDTO update) {
         return service.updateTreetriageModels(id, update);
     }
 }

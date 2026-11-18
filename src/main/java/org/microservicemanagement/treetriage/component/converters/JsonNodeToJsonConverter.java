@@ -1,4 +1,4 @@
-package org.microservicemanagement.treetriage.converters;
+package org.microservicemanagement.treetriage.component.converters;
 
 import io.r2dbc.postgresql.codec.Json;
 import lombok.NoArgsConstructor;

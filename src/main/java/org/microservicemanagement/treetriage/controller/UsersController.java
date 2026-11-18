@@ -1,6 +1,7 @@
 package org.microservicemanagement.treetriage.controller;
 
 import jakarta.validation.Valid;
+import org.microservicemanagement.treetriage.annotation.ObfuscateId;
 import org.microservicemanagement.treetriage.dto.users.UsersPayloadDTO;
 import org.microservicemanagement.treetriage.dto.users.UsersResponseDTO;
 import org.microservicemanagement.treetriage.dto.users.UsersUpdateDTO;
@@ -24,12 +25,12 @@ public class UsersController {
     }
 
     @DeleteMapping(value = "/delete/{id}")
-    public Mono<Void> deleteUsers(@PathVariable Long id) {
+    public Mono<Void> deleteUsers(@PathVariable @ObfuscateId Long id) {
         return service.removeUsers(id);
     }
 
     @GetMapping(value = "/{id}")
-    public Mono<UsersResponseDTO> readUsers(@PathVariable Long id) {
+    public Mono<UsersResponseDTO> readUsers(@PathVariable @ObfuscateId Long id) {
         return service.findUsers(id);
     }
 
@@ -39,7 +40,7 @@ public class UsersController {
     }
 
     @PatchMapping(value = "/update/{id}")
-    public Mono<UsersResponseDTO> updateUsers(@PathVariable Long id, @RequestBody UsersUpdateDTO update) {
+    public Mono<UsersResponseDTO> updateUsers(@PathVariable @ObfuscateId Long id, @RequestBody UsersUpdateDTO update) {
         return service.updateUsers(id, update);
     }
 }

@@ -1,6 +1,7 @@
 package org.microservicemanagement.treetriage.controller;
 
 import jakarta.validation.Valid;
+import org.microservicemanagement.treetriage.annotation.ObfuscateId;
 import org.microservicemanagement.treetriage.dto.roles.RolesPayloadDTO;
 import org.microservicemanagement.treetriage.dto.roles.RolesResponseDTO;
 import org.microservicemanagement.treetriage.dto.roles.RolesUpdateDTO;
@@ -24,12 +25,12 @@ public class RolesController {
     }
 
     @DeleteMapping(value = "/delete/{id}")
-    public Mono<Void> deleteRoles(@PathVariable Long id) {
+    public Mono<Void> deleteRoles(@PathVariable @ObfuscateId Long id) {
         return service.removeRoles(id);
     }
 
     @GetMapping(value = "/{id}")
-    public Mono<RolesResponseDTO> readRoles(@PathVariable Long id) {
+    public Mono<RolesResponseDTO> readRoles(@PathVariable @ObfuscateId Long id) {
         return service.findRoles(id);
     }
 
@@ -39,7 +40,7 @@ public class RolesController {
     }
 
     @PatchMapping(value = "/update/{id}")
-    public Mono<RolesResponseDTO> updateRoles(@PathVariable Long id, @RequestBody RolesUpdateDTO update) {
+    public Mono<RolesResponseDTO> updateRoles(@PathVariable @ObfuscateId Long id, @RequestBody RolesUpdateDTO update) {
         return service.updateRoles(id, update);
     }
 }
