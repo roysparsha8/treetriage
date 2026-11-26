@@ -5,14 +5,14 @@ import java.util.Map;
 
 public enum ClassificationResult {
     HEALTHY("healthy"),
-    DB_POOL_EXHAUSTION("database_pool_exhausted"),
+    DATABASE_POOL_EXHAUSTED("database_pool_exhausted"),
     MEMORY_LEAK("memory_leak"),
     NETWORK_REGRESSION("network_regression");
 
     private final String classificationResult;
     private static final Map<String, ClassificationResult> jsonToClassificationResult = Map.ofEntries(
             Map.entry("healthy", ClassificationResult.HEALTHY),
-            Map.entry("database_pool_exhausted", ClassificationResult.DB_POOL_EXHAUSTION),
+            Map.entry("database_pool_exhausted", ClassificationResult.DATABASE_POOL_EXHAUSTED),
             Map.entry("memory_leak", ClassificationResult.MEMORY_LEAK),
             Map.entry("network_regression", ClassificationResult.NETWORK_REGRESSION)
     );

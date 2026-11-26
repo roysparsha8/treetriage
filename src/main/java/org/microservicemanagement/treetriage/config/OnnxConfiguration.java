@@ -12,6 +12,7 @@ import org.microservicemanagement.treetriage.exception.runtimeexception.Resource
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
 
 import java.io.IOException;
@@ -25,11 +26,13 @@ public class OnnxConfiguration {
         logger.info("Instantiating OnnxConfiguration class");
     }
 
+    @Lazy
     @Bean
     public OrtEnvironment getOrtEnvironment() {
         return OrtEnvironment.getEnvironment();
     }
 
+    @Lazy
     @Bean(destroyMethod = "close")
     public OrtSession getOrtSession(@Qualifier(value = "onnxSystemTelemetryToIncidentResultModel") Resource resource, OrtEnvironment ortEnvironment) throws ResourceReadException, OnnxRuntimeConfigurationException {
         try {

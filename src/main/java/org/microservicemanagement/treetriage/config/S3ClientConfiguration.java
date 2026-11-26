@@ -3,6 +3,7 @@ package org.microservicemanagement.treetriage.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -14,6 +15,7 @@ import java.net.URI;
 
 @Configuration
 public class S3ClientConfiguration {
+    @Lazy
     @Bean(value = "s3ClientBean", destroyMethod = "close")
     public S3Client s3Client(
             @Value(value = "${storage.s3.endpoint:}") String endpoint,
