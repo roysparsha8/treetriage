@@ -4,10 +4,8 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.microservicemanagement.treetriage.enums.ClassificationResult;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
-import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 
@@ -25,9 +23,9 @@ public class IncidentResult {
     private Instant timestamp;
     private Long systemTelemetryId;
     private Long decisionTreeId;
-    private ClassificationResult classificationResult;
+    private String classificationResult;
 
-    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, ClassificationResult classificationResult) {
+    public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, String classificationResult) {
         this.timestamp = timestamp;
         this.systemTelemetryId = systemTelemetryId;
         this.decisionTreeId = decisionTreeId;

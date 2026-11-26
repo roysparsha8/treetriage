@@ -4,7 +4,6 @@ import ai.onnxruntime.*;
 import org.microservicemanagement.treetriage.component.SynchronousTelemetryStateStore;
 import org.microservicemanagement.treetriage.data.batch.IncidentResult;
 import org.microservicemanagement.treetriage.data.batch.SystemTelemetry;
-import org.microservicemanagement.treetriage.enums.ClassificationResult;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtInvalidResultException;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtResultCreationException;
 import org.microservicemanagement.treetriage.exception.runtimeexception.OrtTensorCreationException;
@@ -97,7 +96,7 @@ public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelem
             throw new OrtInvalidResultException("Error as no valid label found for system telemetry with id " + systemTelemetry.id());
         }
         try {
-            return new IncidentResult(null, null, systemTelemetry.timestamp(), systemTelemetry.id(), 1L, ClassificationResult.fromValue(label));
+            return new IncidentResult(null, null, systemTelemetry.timestamp(), systemTelemetry.id(), 1L, label);
         } catch(IllegalArgumentException e) {
             throw new OrtInvalidResultException(e.getMessage());
         }
