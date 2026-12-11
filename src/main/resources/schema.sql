@@ -41,7 +41,7 @@ create table if not exists users (
 
 create table if not exists roles (
     id bigserial primary key,
-    role_name varchar(200) not null
+    role_name varchar(200) unique not null
 );
 
 create table if not exists users_roles (
@@ -50,7 +50,8 @@ create table if not exists users_roles (
     role_id bigint not null,
 
     constraint fk_users_roles__users foreign key (user_id) references users(id),
-    constraint fk_users_roles__roles foreign key (role_id) references roles(id)
+    constraint fk_users_roles__roles foreign key (role_id) references roles(id),
+    constraint unique_user_id__role_id unique (user_id, role_id)
 );
 
 

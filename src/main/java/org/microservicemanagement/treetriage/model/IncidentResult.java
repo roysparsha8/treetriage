@@ -23,7 +23,7 @@ public class IncidentResult {
     private Instant timestamp;
     private Long systemTelemetryId;
     private Long decisionTreeId;
-    private String classificationResult;
+    private String classificationResult; // Possible values can be network_regression, memory_leak, healthy, database_pool_exhausted
 
     public IncidentResult(Instant timestamp, Long systemTelemetryId, Long decisionTreeId, String classificationResult) {
         this.timestamp = timestamp;
