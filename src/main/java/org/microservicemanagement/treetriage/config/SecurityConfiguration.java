@@ -3,6 +3,8 @@ package org.microservicemanagement.treetriage.config;
 import org.microservicemanagement.treetriage.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UserDetailsRepositoryReactiveAuthenticationManager;
 import org.springframework.security.config.Customizer;
@@ -10,7 +12,10 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import reactor.core.publisher.Mono;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -21,7 +26,11 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity security) {
+    public SecurityWebFilterChain securityWebFilterChain(
+            ServerHttpSecurity security,
+            Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter,
+            ReactiveJwtDecoder jwtDecoder
+    ) {
         return security
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchangeSpec -> exchangeSpec
@@ -36,7 +45,13 @@ public class SecurityConfiguration {
                         .pathMatchers("/**").hasRole("SUPER_ADMIN")
                         .anyExchange().authenticated()
                 )
-                .oauth2ResourceServer(Customizer.withDefaults())
+                .oauth2ResourceServer(
+                        serverSpec -> serverSpec.jwt(
+                                jwtSpec -> jwtSpec
+                                        .jwtAuthenticationConverter(jwtAuthenticationConverter)
+                                        .jwtDecoder(jwtDecoder)
+                        )
+                )
                 .build();
     }
 

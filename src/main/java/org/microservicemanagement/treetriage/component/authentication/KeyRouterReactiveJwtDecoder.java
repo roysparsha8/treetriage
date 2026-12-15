@@ -1,6 +1,8 @@
 package org.microservicemanagement.treetriage.component.authentication;
 
 import com.nimbusds.jwt.SignedJWT;
+import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.microservicemanagement.treetriage.data.authentication.UserJwtHeader;
 import org.microservicemanagement.treetriage.data.authentication.UserJwtPayload;
 import org.microservicemanagement.treetriage.exception.serviceexception.InvalidJwtTokenException;
@@ -16,7 +18,6 @@ import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
-import tools.jackson.core.exc.JacksonIOException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.text.ParseException;
@@ -56,7 +57,7 @@ public class KeyRouterReactiveJwtDecoder implements ReactiveJwtDecoder {
     }
 
     @Override
-    public Mono<Jwt> decode(String token) {
+    public Mono<Jwt> decode(@NotNull String token) {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
             String kid = objectMapper.readValue(signedJWT.getHeader().toString(), UserJwtHeader.class).kid();
