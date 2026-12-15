@@ -54,4 +54,11 @@ create table if not exists users_roles (
     constraint unique_user_id__role_id unique (user_id, role_id)
 );
 
+create table if not exists security_key (
+    id bigserial primary key,
+    kid varchar(2048) unique not null,
+    created_at timestamptz default current_timestamp,
+    status varchar(64)
+);
+
 
