@@ -61,4 +61,12 @@ create table if not exists security_key (
     status varchar(64)
 );
 
+create table if not exists resource_ownership (
+    id bigserial primary key,
+    created_at timestamptz default current_timestamp,
+    resource_type varchar(200),
+    user_id bigint,
+    resource_id bigint
+);
+
 

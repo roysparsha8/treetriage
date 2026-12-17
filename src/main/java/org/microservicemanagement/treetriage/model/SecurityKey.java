@@ -18,7 +18,10 @@ public class SecurityKey {
     private Long id;
 
     private String kid;
+
+    @Setter(value = AccessLevel.PRIVATE)
     private Instant createdAt;
+
     private String status;
 
     public SecurityKey(String kid, String status) {
