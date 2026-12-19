@@ -14,6 +14,8 @@ import org.microservicemanagement.treetriage.model.ResourceOwnership;
 import org.microservicemanagement.treetriage.repository.ResourceOwnershipRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
@@ -41,28 +43,13 @@ public class ResourceOwnershipAspect {
                     .switchIfEmpty(Mono.error(new InvalidOwnUsageException("Response structure is not valid for using own annotation")))
                     .map(ResponseDTO::id)
                     .flatMap(resourceId -> ReactiveSecurityContextHolder.getContext()
-                            .flatMap(context -> {
-                                Authentication authentication = context.getAuthentication();
-                                if(authentication instanceof JwtAuthenticationToken jwtAuthentication) {
-                                    String claimsString = jwtAuthentication.getToken().getClaims().toString();
-                                    try {
-                                        UserJwtPayload payload = objectMapper.readValue(claimsString, UserJwtPayload.class);
-                                        return Mono.just(Long.valueOf(payload.sub()));
-                                    }
-                                    catch(JacksonIOException e) {
-                                        return Mono.error(new ObjectMapperException("Error in object mapper reading system"));
-                                    }
-                                    catch(StreamReadException | DatabindException e) {
-                                        return Mono.error(new InvalidJwtTokenException("Jwt token is invalid"));
-                                    }
-                                } else {
-                                    return Mono.empty();
-                                }
-                            })
+                            .mapNotNull(SecurityContext::getAuthentication).ofType(JwtAuthenticationToken.class)
+                            .map(JwtAuthenticationToken::getToken)
+                            .mapNotNull(Jwt::getSubject).ofType(Long.class)
                             .switchIfEmpty(Mono.error(new UserNotAuthenticatedException("User authentication not found")))
                             .flatMap(userId -> resourceOwnershipRepository.save(new ResourceOwnership(own.resourceType(), userId, resourceId)))
-                            .then(monoResult)
-                    );
+                    )
+                    .then(monoResult);
         }
         return result;
     }

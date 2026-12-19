@@ -15,6 +15,7 @@ import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -61,24 +62,15 @@ public class SecurityConfiguration {
                         .pathMatchers("/api/v1/models/submit").hasRole("ML_ENGINEER")
                         .pathMatchers("/api/v1/models/update/{id}", "/api/v1/models/delete/{id}")
                             .access((monoAuthentication, context) -> monoAuthentication.ofType(JwtAuthenticationToken.class)
-                                    .switchIfEmpty(Mono.error(new InvalidJwtTokenException("JWT token not found")))
+                                    .filter(authentication -> authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ML_ENGINEER")))
                                     .map(JwtAuthenticationToken::getToken)
-                                    .map(token -> {
-                                        try {
-                                            UserJwtPayload payload = objectMapper.readValue(token.getClaims().toString(), UserJwtPayload.class);
-                                            return Long.valueOf(payload.sub());
-                                        }
-                                        catch(JacksonIOException e) {
-                                            throw new ObjectMapperException("Error in decoding jwt token");
-                                        }
-                                        catch(StreamReadException | DatabindException e) {
-                                            throw new InvalidJwtTokenException("Jwt token is invalid");
-                                        }
+                                    .mapNotNull(Jwt::getSubject).map(Long::valueOf)
+                                    .flatMap(userId -> {
+                                        Long resourceId = Long.valueOf(context.getVariables().get("id").toString());
+                                        return resourceOwnershipRepository.existsByResourceTypeAndUserIdAndResourceId("treetriage_models", userId, resourceId);
                                     })
-                                    .flatMap(userId -> resourceOwnershipRepository.findResourceIdByResourceTypeAndUserId("treetriage_models", userId)
-                                            .any(resourceId -> resourceId.equals(Long.valueOf(context.getVariables().get("id").toString())))
-                                            .map(AuthorizationDecision::new)
-                                    )
+                                    .defaultIfEmpty(Boolean.FALSE)
+                                    .map(AuthorizationDecision::new)
                         )
                         .pathMatchers("/api/v1/users/**").hasRole("ORG_ADMIN")
                         .pathMatchers("/api/v1/roles/{id:\\d+}", "/api/v1/roles/all").hasRole("ORG_ADMIN")
