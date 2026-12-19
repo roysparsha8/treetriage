@@ -76,7 +76,7 @@ public class SecurityConfiguration {
                                         }
                                     })
                                     .flatMap(userId -> resourceOwnershipRepository.findResourceIdByResourceTypeAndUserId("treetriage_models", userId)
-                                            .any(resourceId -> resourceId.equals(context.getVariables().get("id")))
+                                            .any(resourceId -> resourceId.equals(Long.valueOf(context.getVariables().get("id").toString())))
                                             .map(AuthorizationDecision::new)
                                     )
                         )
