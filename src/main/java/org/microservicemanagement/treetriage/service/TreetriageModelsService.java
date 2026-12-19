@@ -1,5 +1,7 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.microservicemanagement.treetriage.annotation.Own;
+import org.microservicemanagement.treetriage.dto.ResponseDTO;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsPayloadDTO;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsResponseDTO;
 import org.microservicemanagement.treetriage.dto.treetriagemodels.TreetriageModelsUpdateDTO;
@@ -37,6 +39,7 @@ public class TreetriageModelsService {
         treetriageModels.setModelUrl(update.modelUrl() != null ? update.modelUrl() : treetriageModels.getModelUrl());
     }
 
+    @Own(resourceType = "treetriage_models")
     public Mono<TreetriageModelsResponseDTO> addTreetriageModels(TreetriageModelsPayloadDTO payload) {
         return repository.save(dtoToModel(payload)).map(this::createTreetriageModelsResponseDTO);
     }

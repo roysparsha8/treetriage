@@ -23,4 +23,10 @@ public class ResourceOwnership {
     private String resourceType;
     private Long userId;
     private Long resourceId;
+
+    public ResourceOwnership(String resourceType, Long userId, Long resourceId) {
+        this.resourceType = resourceType;
+        this.userId = userId;
+        this.resourceId = resourceId;
+    }
 }

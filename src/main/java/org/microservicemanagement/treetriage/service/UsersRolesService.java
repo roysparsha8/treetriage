@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.microservicemanagement.treetriage.annotation.Own;
 import org.microservicemanagement.treetriage.dto.users.UsersResponseDTO;
 import org.microservicemanagement.treetriage.dto.usersroles.UsersRolesPayloadDTO;
 import org.microservicemanagement.treetriage.dto.usersroles.UsersRolesResponseDTO;
@@ -35,6 +36,7 @@ public class UsersRolesService {
         usersRoles.setRoleId(update.roleId() != null ? update.roleId() : usersRoles.getRoleId());
     }
 
+    @Own(resourceType = "users_roles")
     public Mono<UsersRolesResponseDTO> addUsersRoles(UsersRolesPayloadDTO payload) {
         return repository.save(dtoToModel(payload)).map(this::createUsersRolesResponseDTO);
     }

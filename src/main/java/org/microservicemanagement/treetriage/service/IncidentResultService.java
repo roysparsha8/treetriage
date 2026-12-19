@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.microservicemanagement.treetriage.annotation.Own;
 import org.microservicemanagement.treetriage.dto.incidentresult.IncidentResultPayloadDTO;
 import org.microservicemanagement.treetriage.dto.incidentresult.IncidentResultResponseDTO;
 import org.microservicemanagement.treetriage.dto.incidentresult.IncidentResultUpdateDTO;
@@ -65,6 +66,7 @@ public class IncidentResultService {
                 .doOnNext(incidentResultResponseDTO -> cursor.set(incidentResultResponseDTO.id()));
     }
 
+    @Own(resourceType = "incident_result")
     public Mono<IncidentResultResponseDTO> addIncidentResult(IncidentResultPayloadDTO payload) {
         return incidentResultRepository.save(dtoToModel(payload))
                 .flatMap(this::createIncidentResultResponse);

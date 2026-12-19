@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.microservicemanagement.treetriage.annotation.Own;
 import org.microservicemanagement.treetriage.dto.systemtelemetry.*;
 import org.microservicemanagement.treetriage.exception.serviceexception.SystemTelemetryNotFoundException;
 import org.microservicemanagement.treetriage.model.SystemTelemetry;
@@ -62,6 +63,7 @@ public class SystemTelemetryService {
         systemTelemetry.setThreadCount(update.metrics() != null && update.metrics().threadCount() != null ? update.metrics().threadCount() : systemTelemetry.getThreadCount());
     }
 
+    @Own(resourceType = "system_telemetry")
     public Mono<TelemetryResponseDTO> addSystemTelemetry(TelemetryPayloadDTO payload) {
         return repository.save(dtoToModel(payload))
                 .map(this::createTelemetryResponseDTO);

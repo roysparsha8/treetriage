@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.microservicemanagement.treetriage.annotation.Own;
 import org.microservicemanagement.treetriage.dto.users.UsersPayloadDTO;
 import org.microservicemanagement.treetriage.dto.users.UsersResponseDTO;
 import org.microservicemanagement.treetriage.dto.users.UsersUpdateDTO;
@@ -49,6 +50,7 @@ public class UsersService {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
+    @Own(resourceType = "users")
     public Mono<UsersResponseDTO> addUsers(UsersPayloadDTO payload) {
         return dtoToModel(payload).flatMap(repository::save).map(this::createUsersResponseDTO);
     }

@@ -42,6 +42,7 @@ public class PasswordAuthenticationService implements AuthenticationService {
         this.jwtEncoder = jwtEncoder;
     }
 
+    @Override
     public Mono<ResponseEntity<AuthenticationResponseDTO>> authenticate(@NotNull AuthenticationRequestDTO request) {
         return userRepository.findByEmail(request.email())
                 .filter(users -> (request.password() != null && passwordEncoder.matches(request.password(), users.getPasswordHash())))
