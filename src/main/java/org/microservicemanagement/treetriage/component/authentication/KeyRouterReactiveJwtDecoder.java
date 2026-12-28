@@ -42,11 +42,12 @@ public class KeyRouterReactiveJwtDecoder implements ReactiveJwtDecoder {
         this.objectMapper = objectmapper;
         OAuth2TokenValidator<Jwt> defaultValidator = JwtValidators.createDefault();
         OAuth2TokenValidator<Jwt> customValidator = jwt -> {
-            UserJwtPayload payload = this.objectMapper.readValue(jwt.getClaims().toString(), UserJwtPayload.class);
-            if(!payload.iss().equals(issuer)) {
+            String jwtIssuer = jwt.getClaimAsString("iss");
+            if(!issuer.equals(jwtIssuer)) {
                 return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_issuer"));
             }
-            Set<String> jwtAudience = new HashSet<>(payload.aud());
+            List<String> jwtAudList = jwt.getAudience();
+            Set<String> jwtAudience = jwtAudList != null ? new HashSet<>(jwtAudList) : Set.of();
             Set<String> addedAudience = new HashSet<>(audience);
             if(!jwtAudience.equals(addedAudience)) {
                 return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_audience"));
