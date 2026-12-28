@@ -77,10 +77,10 @@ public class UsersService {
         Function<UsersUpdateDTO, Mono<UsersResponseDTO>> usersUpdater = securedUpdate ->
              repository.findById(id)
                     .switchIfEmpty(Mono.error(new UsersNotFoundException("User with specified id not found")))
-                    .map(users -> {
-                        updateUsers(users, securedUpdate);
-                        return users;
-                    })
+                     .flatMap(users -> {
+                         updateUsers(users, securedUpdate);
+                         return repository.save(users);
+                     })
                     .map(this::createUsersResponseDTO);
         if(update.password() != null) {
             return secureUpdate(update).flatMap(usersUpdater);

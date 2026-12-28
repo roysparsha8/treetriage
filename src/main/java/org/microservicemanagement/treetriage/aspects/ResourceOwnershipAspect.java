@@ -41,15 +41,16 @@ public class ResourceOwnershipAspect {
         if(result instanceof Mono<?> monoResult) {
             return monoResult.ofType(ResponseDTO.class)
                     .switchIfEmpty(Mono.error(new InvalidOwnUsageException("Response structure is not valid for using own annotation")))
-                    .map(ResponseDTO::id)
-                    .flatMap(resourceId -> ReactiveSecurityContextHolder.getContext()
+                    .flatMap(response -> ReactiveSecurityContextHolder.getContext()
                             .mapNotNull(SecurityContext::getAuthentication).ofType(JwtAuthenticationToken.class)
                             .map(JwtAuthenticationToken::getToken)
-                            .mapNotNull(Jwt::getSubject).ofType(Long.class)
+                            .mapNotNull(Jwt::getSubject)
+                            .map(Long::valueOf)
+                            .onErrorMap(NumberFormatException.class, e -> new InvalidJwtTokenException("Invalid user id in JWT subject", e))
                             .switchIfEmpty(Mono.error(new UserNotAuthenticatedException("User authentication not found")))
-                            .flatMap(userId -> resourceOwnershipRepository.save(new ResourceOwnership(own.resourceType(), userId, resourceId)))
-                    )
-                    .then(monoResult);
+                            .flatMap(userId -> resourceOwnershipRepository.save(new ResourceOwnership(own.resourceType(), userId, response.id())))
+                            .thenReturn(response)
+                    );
         }
         return result;
     }

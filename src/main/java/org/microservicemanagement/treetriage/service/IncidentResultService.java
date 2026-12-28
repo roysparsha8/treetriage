@@ -56,7 +56,7 @@ public class IncidentResultService {
     }
 
     public Flux<IncidentResultResponseDTO> streamIncidents(Long lastId) {
-        AtomicLong cursor = new AtomicLong(lastId);
+        AtomicLong cursor = new AtomicLong(lastId != null ? lastId : 0L);
         return Flux.interval(Duration.ZERO, Duration.ofSeconds(2L))
                 .onBackpressureDrop()
                 .concatMap(tick -> incidentResultRepository

@@ -1,10 +1,9 @@
 package org.microservicemanagement.treetriage.config;
 
+import org.microservicemanagement.treetriage.component.obfuscator.Obfuscator;
 import org.microservicemanagement.treetriage.data.authentication.GitHubEmailResponse;
-import org.microservicemanagement.treetriage.data.authentication.UserJwtPayload;
-import org.microservicemanagement.treetriage.exception.serviceexception.InvalidJwtTokenException;
+import org.microservicemanagement.treetriage.exception.serviceexception.InvalidIdHashException;
 import org.microservicemanagement.treetriage.exception.serviceexception.InvalidOAuthEmailException;
-import org.microservicemanagement.treetriage.exception.serviceexception.ObjectMapperException;
 import org.microservicemanagement.treetriage.repository.ResourceOwnershipRepository;
 import org.microservicemanagement.treetriage.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +30,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.authentication.ServerAuthenticationSuccessHandler;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import tools.jackson.core.exc.JacksonIOException;
@@ -44,11 +44,11 @@ import java.util.List;
 @EnableWebFluxSecurity
 public class SecurityConfiguration {
     private final ResourceOwnershipRepository resourceOwnershipRepository;
-    private final ObjectMapper objectMapper;
+    private final Obfuscator<Long, String> obfuscator;
 
-    public SecurityConfiguration(ResourceOwnershipRepository resourceOwnershipRepository, ObjectMapper objectMapper) {
+    public SecurityConfiguration(ResourceOwnershipRepository resourceOwnershipRepository, Obfuscator<Long, String> obfuscator) {
         this.resourceOwnershipRepository = resourceOwnershipRepository;
-        this.objectMapper = objectMapper;
+        this.obfuscator = obfuscator;
     }
 
     @Bean(value = "passwordEncoder")
@@ -62,34 +62,41 @@ public class SecurityConfiguration {
     public SecurityWebFilterChain securityWebFilterChain(
             ServerHttpSecurity security,
             Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter,
-            ReactiveJwtDecoder jwtDecoder
+            ReactiveJwtDecoder jwtDecoder,
+            ServerAuthenticationSuccessHandler oAuthLoginSuccessHandler
     ) {
         return security
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchangeSpec -> exchangeSpec
+                        .pathMatchers("/api/v1/auth/login", "/login/**", "/oauth2/**").permitAll()
                         .pathMatchers("/api/v1/telemetry/submit").hasRole("DEVELOPER")
-                        .pathMatchers("/api/v1/telemetry/{id:\\d+}", "/api/v1/telemetry/all").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER", "DEVELOPER", "VIEWER")
-                        .pathMatchers("/api/v1/incident/{id:\\d+}", "/api/v1/incident/all").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER", "DEVELOPER", "VIEWER")
-                        .pathMatchers("/api/v1/models/{id:\\d+}", "/api/v1/models/all").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER")
+                        .pathMatchers("/api/v1/telemetry/all", "/api/v1/telemetry/{id}").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER", "DEVELOPER", "VIEWER")
+                        .pathMatchers("/api/v1/incident/all", "/api/v1/incident/{id}").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER", "DEVELOPER", "VIEWER")
                         .pathMatchers("/api/v1/models/submit").hasRole("ML_ENGINEER")
+                        .pathMatchers("/api/v1/models/all", "/api/v1/models/{id}").hasAnyRole("ORG_ADMIN", "SRE", "ML_ENGINEER")
                         .pathMatchers("/api/v1/models/update/{id}", "/api/v1/models/delete/{id}")
                             .access((monoAuthentication, context) -> monoAuthentication.ofType(JwtAuthenticationToken.class)
                                     .filter(authentication -> authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ML_ENGINEER")))
                                     .map(JwtAuthenticationToken::getToken)
                                     .mapNotNull(Jwt::getSubject).map(Long::valueOf)
                                     .flatMap(userId -> {
-                                        Long resourceId = Long.valueOf(context.getVariables().get("id").toString());
-                                        return resourceOwnershipRepository.existsByResourceTypeAndUserIdAndResourceId("treetriage_models", userId, resourceId);
+                                        try {
+                                            Long resourceId = obfuscator.decode(context.getVariables().get("id").toString());
+                                            return resourceOwnershipRepository.existsByResourceTypeAndUserIdAndResourceId("treetriage_models", userId, resourceId);
+                                        } catch (InvalidIdHashException e) {
+                                            return Mono.just(Boolean.FALSE);
+                                        }
                                     })
                                     .defaultIfEmpty(Boolean.FALSE)
                                     .map(AuthorizationDecision::new)
                         )
                         .pathMatchers("/api/v1/users/**").hasRole("ORG_ADMIN")
-                        .pathMatchers("/api/v1/roles/{id:\\d+}", "/api/v1/roles/all").hasRole("ORG_ADMIN")
+                        .pathMatchers("/api/v1/roles/all", "/api/v1/roles/{id}").hasRole("ORG_ADMIN")
                         .pathMatchers("/api/v1/roleassignment/**").hasRole("ORG_ADMIN")
                         .pathMatchers("/**").hasRole("SUPER_ADMIN")
                         .anyExchange().authenticated()
                 )
+                .oauth2Login(oauth2 -> oauth2.authenticationSuccessHandler(oAuthLoginSuccessHandler))
                 .oauth2ResourceServer(
                         serverSpec -> serverSpec.jwt(
                                 jwtSpec -> jwtSpec

@@ -30,23 +30,23 @@ public class OnnxSystemTelemetryToIncidentResultPredictor implements SystemTelem
 
     private Tuple3<Float, Float, Float> getTemporalFeatures(SystemTelemetry systemTelemetry) {
         String key = RedisKeyCreator.getRedisKey(systemTelemetry);
-        Long currentMemoryUsage = systemTelemetry.memoryUsageBytes();
-        Long currentTimestampInMs = systemTelemetry.timestamp().toEpochMilli();
-        Long lastMemoryUsage = 0L;
-        Long thirdLastMemoryUsage = 0L;
-        Long lastTimestampInMs = 0L;
+        long currentMemoryUsage = systemTelemetry.memoryUsageBytes();
+        long currentTimestampInMs = systemTelemetry.timestamp().toEpochMilli();
         SystemTelemetry lastSystemTelemetry = stateStore.getSystemTelemetryAtIndex(key, 0);
-        if(lastSystemTelemetry != null) {
-            lastMemoryUsage = lastSystemTelemetry.memoryUsageBytes();
-            lastTimestampInMs = lastSystemTelemetry.timestamp().toEpochMilli();
-        }
         SystemTelemetry thirdLastSystemTelemetry = stateStore.getSystemTelemetryAtIndex(key, 2);
-        if(thirdLastSystemTelemetry != null) {
-            thirdLastMemoryUsage = thirdLastSystemTelemetry.memoryUsageBytes();
-        }
-        Float memoryUsageChange = currentMemoryUsage.floatValue() - lastMemoryUsage.floatValue();
-        Float memoryUsageChange3 = currentMemoryUsage.floatValue() - thirdLastMemoryUsage.floatValue();
-        Float memoryUsageGrowthRate = memoryUsageChange / (currentTimestampInMs.floatValue() - lastTimestampInMs.floatValue());
+
+        float memoryUsageChange = lastSystemTelemetry != null
+                ? (float) (currentMemoryUsage - lastSystemTelemetry.memoryUsageBytes())
+                : 0.0f;
+        float memoryUsageChange3 = thirdLastSystemTelemetry != null
+                ? (float) (currentMemoryUsage - thirdLastSystemTelemetry.memoryUsageBytes())
+                : 0.0f;
+        long timeDeltaMs = lastSystemTelemetry != null
+                ? currentTimestampInMs - lastSystemTelemetry.timestamp().toEpochMilli()
+                : 0L;
+        float memoryUsageGrowthRate = (lastSystemTelemetry != null && timeDeltaMs > 0L)
+                ? memoryUsageChange / (float) timeDeltaMs
+                : 0.0f;
         return Tuples.of(memoryUsageChange, memoryUsageChange3, memoryUsageGrowthRate);
     }
 

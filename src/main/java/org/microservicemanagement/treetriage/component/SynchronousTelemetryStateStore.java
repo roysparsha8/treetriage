@@ -17,14 +17,14 @@ public class SynchronousTelemetryStateStore {
     }
 
     public void addQueue(String key, SystemTelemetry systemTelemetry) {
-        redisTemplate.opsForList().leftPush(key, systemTelemetry);
+        redisTemplate.opsForList().leftPush(key, systemTelemetry).block();
     }
 
     public void maintainQueueSize(String key, Long len) {
         while(true) {
             Long l = Objects.requireNonNullElse(redisTemplate.opsForList().size(key).block(), 0L);
             if(l > len) {
-                redisTemplate.opsForList().rightPop(key);
+                redisTemplate.opsForList().rightPop(key).block();
             } else {
                 break;
             }

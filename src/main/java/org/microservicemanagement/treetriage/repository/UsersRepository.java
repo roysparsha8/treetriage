@@ -7,7 +7,5 @@ import reactor.core.publisher.Mono;
 
 @Repository
 public interface UsersRepository extends ReactiveCrudRepository<Users, Long> {
-    Mono<Users> findByEmail(String email) {
-        return null;
-    }
+    Mono<Users> findByEmail(String email);
 }
