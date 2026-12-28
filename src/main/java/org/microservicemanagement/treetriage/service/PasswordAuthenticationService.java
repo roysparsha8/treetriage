@@ -8,17 +8,20 @@ import org.microservicemanagement.treetriage.exception.serviceexception.UsersNot
 import org.microservicemanagement.treetriage.repository.RolesRepository;
 import org.microservicemanagement.treetriage.repository.UsersRepository;
 import org.microservicemanagement.treetriage.repository.UsersRolesRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 
-public class PasswordAuthenticationService implements AuthenticationService {
+@Service
+public class PasswordAuthenticationService {
     private final UsersRepository userRepository;
     private final RolesRepository rolesRepository;
     private final UsersRolesRepository usersRolesRepository;
@@ -30,7 +33,7 @@ public class PasswordAuthenticationService implements AuthenticationService {
             UsersRepository userRepository,
             RolesRepository rolesRepository,
             UsersRolesRepository usersRolesRepository,
-            ReactiveAuthenticationManager authenticationManager,
+            @Qualifier(value = "passwordAuthenticationManager") ReactiveAuthenticationManager authenticationManager,
             PasswordEncoder passwordEncoder,
             KmsJwtEncoder jwtEncoder
     ) {
@@ -42,7 +45,6 @@ public class PasswordAuthenticationService implements AuthenticationService {
         this.jwtEncoder = jwtEncoder;
     }
 
-    @Override
     public Mono<ResponseEntity<AuthenticationResponseDTO>> authenticate(@NotNull AuthenticationRequestDTO request) {
         return userRepository.findByEmail(request.email())
                 .filter(users -> (request.password() != null && passwordEncoder.matches(request.password(), users.getPasswordHash())))

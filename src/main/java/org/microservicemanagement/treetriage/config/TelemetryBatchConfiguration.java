@@ -97,7 +97,7 @@ public class TelemetryBatchConfiguration {
     @Bean
     public ItemWriter<IncidentResult> writer(JdbcTemplate jdbcTemplate) {
         return itemChunk -> {
-            itemChunk.forEach(item -> jdbcTemplate.update(writeSqlString, Timestamp.from(item.timestamp()), item.systemTelemetryId(), item.decisionTreeId(), item.classificationResult().getValue()));
+            itemChunk.forEach(item -> jdbcTemplate.update(writeSqlString, Timestamp.from(item.timestamp()), item.systemTelemetryId(), item.decisionTreeId(), item.classificationResult()));
             TransactionSynchronizationManager.registerSynchronization(
                     new TransactionSynchronization() {
                         @Override

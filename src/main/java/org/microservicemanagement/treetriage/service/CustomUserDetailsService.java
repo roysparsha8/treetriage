@@ -1,5 +1,6 @@
 package org.microservicemanagement.treetriage.service;
 
+import org.jspecify.annotations.NonNull;
 import org.microservicemanagement.treetriage.model.Roles;
 import org.microservicemanagement.treetriage.repository.RolesRepository;
 import org.microservicemanagement.treetriage.repository.UsersRepository;
@@ -23,7 +24,7 @@ public class CustomUserDetailsService implements ReactiveUserDetailsService {
     }
 
     @Override
-    public Mono<UserDetails> findByUsername(String email) {
+    public Mono<UserDetails> findByUsername(@NonNull String email) {
         return usersRepository.findByEmail(email)
                 .flatMap(users -> usersRolesRepository.findAllByUserId(users.getId())
                         .flatMap(usersRoles -> rolesRepository.findById(usersRoles.getRoleId()).map(Roles::getRoleName))

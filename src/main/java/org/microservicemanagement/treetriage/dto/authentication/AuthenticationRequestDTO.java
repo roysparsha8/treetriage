@@ -6,5 +6,5 @@ import jakarta.validation.constraints.NotNull;
 
 public record AuthenticationRequestDTO(
         @NotNull @Email @JsonProperty(value = "email") String email,
-        @JsonProperty(value = "password") String password
+        @NotNull @JsonProperty(value = "password") String password
 ) {}

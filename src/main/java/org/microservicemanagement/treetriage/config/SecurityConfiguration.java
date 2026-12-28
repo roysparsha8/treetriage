@@ -1,32 +1,44 @@
 package org.microservicemanagement.treetriage.config;
 
+import org.microservicemanagement.treetriage.data.authentication.GitHubEmailResponse;
 import org.microservicemanagement.treetriage.data.authentication.UserJwtPayload;
 import org.microservicemanagement.treetriage.exception.serviceexception.InvalidJwtTokenException;
+import org.microservicemanagement.treetriage.exception.serviceexception.InvalidOAuthEmailException;
 import org.microservicemanagement.treetriage.exception.serviceexception.ObjectMapperException;
 import org.microservicemanagement.treetriage.repository.ResourceOwnershipRepository;
 import org.microservicemanagement.treetriage.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UserDetailsRepositoryReactiveAuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.ReactiveOAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import tools.jackson.core.exc.JacksonIOException;
 import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -88,10 +100,62 @@ public class SecurityConfiguration {
                 .build();
     }
 
-    @Bean
-    public ReactiveAuthenticationManager authenticationManager(CustomUserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+    @Bean(value = "passwordAuthenticationManager")
+    public ReactiveAuthenticationManager authenticationManager(ReactiveUserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
         UserDetailsRepositoryReactiveAuthenticationManager manager = new UserDetailsRepositoryReactiveAuthenticationManager(userDetailsService);
         manager.setPasswordEncoder(passwordEncoder);
         return manager;
+    }
+
+    @Bean(value = "oAuthAuthenticationManager")
+    public ReactiveAuthenticationManager oAuthAuthenticationManager(ReactiveUserDetailsService userDetailsService, WebClient webClient, ReactiveOAuth2AuthorizedClientService clientService) {
+        return new ReactiveAuthenticationManager() {
+            private Mono<String> getAccessToken(OAuth2AuthenticationToken oAuthAuthentication) {
+                return clientService.loadAuthorizedClient(oAuthAuthentication.getAuthorizedClientRegistrationId(), oAuthAuthentication.getPrincipal().getName())
+                        .map(authorizedClient -> authorizedClient.getAccessToken().getTokenValue());
+            }
+
+            private Mono<String> emailFromGitHubOAuth(OAuth2AuthenticationToken oAuthAuthentication) {
+                return getAccessToken(oAuthAuthentication)
+                        .flatMapMany(accessToken -> webClient.get().uri("https://api.github.com/user/emails")
+                                .headers(headers -> {
+                                    headers.setBearerAuth(accessToken);
+                                    headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+                                    headers.set("X-GitHub-Api-Version", "2022-11-28");
+                                })
+                                .retrieve()
+                                .bodyToFlux(GitHubEmailResponse.class)
+                        )
+                        .filter(response -> response.primary() && response.verified())
+                        .next()
+                        .map(GitHubEmailResponse::email);
+            }
+
+            private Mono<String> emailFromGoogleOAuth(OAuth2AuthenticationToken oAuthAuthentication) {
+                if(oAuthAuthentication.getPrincipal() instanceof OidcUser oidcUser) {
+                    String email = oidcUser.getEmail();
+                    Boolean verified = oidcUser.getEmailVerified();
+                    if(email != null && !email.isBlank() && verified != null && verified) {
+                        return Mono.just(email);
+                    } else {
+                        return Mono.error(new InvalidOAuthEmailException("Email found in OAuth is not valid"));
+                    }
+                } else {
+                    return Mono.error(new InvalidOAuthEmailException("Email found in OAuth is not valid"));
+                }
+            }
+
+            @Override
+            public Mono<Authentication> authenticate(Authentication authentication) {
+                OAuth2AuthenticationToken oAuthAuthentication = (OAuth2AuthenticationToken)authentication;
+                Mono<String> monoEmail = switch(oAuthAuthentication.getAuthorizedClientRegistrationId()) {
+                    case "google" -> emailFromGoogleOAuth(oAuthAuthentication);
+                    case "github" -> emailFromGitHubOAuth(oAuthAuthentication);
+                    default -> Mono.error(new InvalidOAuthEmailException("OAuth authentication is not actually performed"));
+                };
+                return monoEmail.flatMap(email -> userDetailsService.findByUsername(email))
+                        .map(userDetails -> new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities()));
+            }
+        };
     }
 }
